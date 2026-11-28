@@ -160,8 +160,7 @@ String textInput(JsonObject block, const char *name, const String &fallback = ""
 
 bool pollQuit() {
   M5Cardputer.update();
-  auto k = M5Cardputer.Keyboard.keysState();
-  return k.esc;
+  return M5Cardputer.Keyboard.isKeyPressed(KEY_ESCAPE);
 }
 
 std::vector<String> readScratchKeys() {
@@ -172,16 +171,16 @@ std::vector<String> readScratchKeys() {
     key.toLowerCase();
     result.push_back(key);
   }
-  if (k.space) result.push_back("space");
+  if (M5Cardputer.Keyboard.isKeyPressed(' ')) result.push_back("space");
   if (k.enter) result.push_back("enter");
-  if (k.up) result.push_back("up arrow");
-  if (k.down) result.push_back("down arrow");
-  if (k.left) result.push_back("left arrow");
-  if (k.right) result.push_back("right arrow");
-  if (k.tab) result.push_back("tab");
-  if (k.backspace) result.push_back("backspace");
+  if (M5Cardputer.Keyboard.isKeyPressed(KEY_UP)) result.push_back("up arrow");
+  if (M5Cardputer.Keyboard.isKeyPressed(KEY_DOWN)) result.push_back("down arrow");
+  if (M5Cardputer.Keyboard.isKeyPressed(KEY_LEFT)) result.push_back("left arrow");
+  if (M5Cardputer.Keyboard.isKeyPressed(KEY_RIGHT)) result.push_back("right arrow");
+  if (M5Cardputer.Keyboard.isKeyPressed(KEY_TAB)) result.push_back("tab");
+  if (M5Cardputer.Keyboard.isKeyPressed(KEY_BACKSPACE)) result.push_back("backspace");
   if (k.del) result.push_back("delete");
-  if (k.esc) result.push_back("escape");
+  if (M5Cardputer.Keyboard.isKeyPressed(KEY_ESCAPE)) result.push_back("escape");
   return result;
 }
 
@@ -202,6 +201,8 @@ String scratchKeyName(String key) {
   return key;
 }
 
+void runStack(const char *firstId, int depth = 0);
+
 void dispatchScratchKeyEvents(const std::vector<String> &newKeys) {
   for (const String &pressed : newKeys) {
     for (JsonPair p : blocks) {
@@ -219,7 +220,7 @@ void dispatchScratchKeyEvents(const std::vector<String> &newKeys) {
   }
 }
 
-void runStack(const char *firstId, int depth = 0) {
+void runStack(const char *firstId, int depth) {
   if (!firstId || depth > 12) return;
   String current = firstId;
   int steps = 0;
@@ -327,7 +328,7 @@ bool loadAndRun(const String &path) {
   while (!quitRequested) {
     M5Cardputer.update();
     auto state = M5Cardputer.Keyboard.keysState();
-    if (state.esc) { quitRequested = true; break; }
+    if (M5Cardputer.Keyboard.isKeyPressed(KEY_ESCAPE)) { quitRequested = true; break; }
     std::vector<String> currentKeys = readScratchKeys();
     std::vector<String> newKeys;
     for (const String &key : currentKeys) {
@@ -365,8 +366,8 @@ void loop() {
       else if ((c == 's' || c == 'S') && selectedGame + 1 < gameCount) { selectedGame++; moved = true; }
       else if (c == 'r' || c == 'R') { scanGames(); selectedGame = 0; moved = true; }
     }
-    if (k.up && selectedGame > 0) { selectedGame--; moved = true; }
-    if (k.down && selectedGame + 1 < gameCount) { selectedGame++; moved = true; }
+    if (M5Cardputer.Keyboard.isKeyPressed(KEY_UP) && selectedGame > 0) { selectedGame--; moved = true; }
+    if (M5Cardputer.Keyboard.isKeyPressed(KEY_DOWN) && selectedGame + 1 < gameCount) { selectedGame++; moved = true; }
     if (moved) drawMenu();
     if (k.enter && sdReady && gameCount > 0) {
       statusLine = "Loading...";
