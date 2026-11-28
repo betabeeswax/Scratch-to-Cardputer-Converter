@@ -87,7 +87,7 @@ void drawMenu() {
     d.setCursor(9, 116);
     d.println("W/S or arrows: select  ENTER: play");
     d.setCursor(9, 129);
-    d.println("R: rescan  |  In game: ESC = menu");
+    d.println("R: rescan  |  In game: Q = menu");
   }
   d.setTextColor(MUTED, BG);
   d.setCursor(9, 128);
@@ -100,7 +100,7 @@ void renderActor() {
   d.setTextSize(1);
   d.setTextColor(MUTED, BG);
   d.setCursor(5, 3);
-  d.printf("%s  |  ESC: menu", actorName.c_str());
+  d.printf("%s  |  Q: menu", actorName.c_str());
   if (actorVisible) {
     int cx = d.width() / 2 + (int)actorX;
     int cy = d.height() / 2 - (int)actorY;
@@ -160,7 +160,8 @@ String textInput(JsonObject block, const char *name, const String &fallback = ""
 
 bool pollQuit() {
   M5Cardputer.update();
-  return M5Cardputer.Keyboard.isKeyPressed(KEY_ESCAPE);
+  return M5Cardputer.Keyboard.isKeyPressed('q') ||
+         M5Cardputer.Keyboard.isKeyPressed('Q');
 }
 
 std::vector<String> readScratchKeys() {
@@ -173,14 +174,15 @@ std::vector<String> readScratchKeys() {
   }
   if (M5Cardputer.Keyboard.isKeyPressed(' ')) result.push_back("space");
   if (k.enter) result.push_back("enter");
-  if (M5Cardputer.Keyboard.isKeyPressed(KEY_UP)) result.push_back("up arrow");
-  if (M5Cardputer.Keyboard.isKeyPressed(KEY_DOWN)) result.push_back("down arrow");
-  if (M5Cardputer.Keyboard.isKeyPressed(KEY_LEFT)) result.push_back("left arrow");
-  if (M5Cardputer.Keyboard.isKeyPressed(KEY_RIGHT)) result.push_back("right arrow");
+  // WASD are no-Fn substitutes for Scratch arrow keys. Keep the letter
+  // event too, so projects using either control style can respond.
+  if (keyInList(result, "w")) result.push_back("up arrow");
+  if (keyInList(result, "s")) result.push_back("down arrow");
+  if (keyInList(result, "a")) result.push_back("left arrow");
+  if (keyInList(result, "d")) result.push_back("right arrow");
   if (M5Cardputer.Keyboard.isKeyPressed(KEY_TAB)) result.push_back("tab");
   if (M5Cardputer.Keyboard.isKeyPressed(KEY_BACKSPACE)) result.push_back("backspace");
   if (k.del) result.push_back("delete");
-  if (M5Cardputer.Keyboard.isKeyPressed(KEY_ESCAPE)) result.push_back("escape");
   return result;
 }
 
@@ -328,7 +330,7 @@ bool loadAndRun(const String &path) {
   while (!quitRequested) {
     M5Cardputer.update();
     auto state = M5Cardputer.Keyboard.keysState();
-    if (M5Cardputer.Keyboard.isKeyPressed(KEY_ESCAPE)) { quitRequested = true; break; }
+    if (M5Cardputer.Keyboard.isKeyPressed('q') || M5Cardputer.Keyboard.isKeyPressed('Q')) { quitRequested = true; break; }
     std::vector<String> currentKeys = readScratchKeys();
     std::vector<String> newKeys;
     for (const String &key : currentKeys) {
@@ -366,8 +368,6 @@ void loop() {
       else if ((c == 's' || c == 'S') && selectedGame + 1 < gameCount) { selectedGame++; moved = true; }
       else if (c == 'r' || c == 'R') { scanGames(); selectedGame = 0; moved = true; }
     }
-    if (M5Cardputer.Keyboard.isKeyPressed(KEY_UP) && selectedGame > 0) { selectedGame--; moved = true; }
-    if (M5Cardputer.Keyboard.isKeyPressed(KEY_DOWN) && selectedGame + 1 < gameCount) { selectedGame++; moved = true; }
     if (moved) drawMenu();
     if (k.enter && sdReady && gameCount > 0) {
       statusLine = "Loading...";
