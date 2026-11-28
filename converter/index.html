@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scratch to Cardputer</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0f1419;color:#e8eef7}
+*{box-sizing:border-box}body{margin:0;padding:24px;max-width:900px;margin:auto}
+main{background:#1a2332;border:1px solid #2a3548;border-radius:16px;padding:24px}
+h1{margin-top:0}p{color:#b5c2d5;line-height:1.5}
+button,.file{background:#5b9fd4;color:#08111b;border:0;border-radius:9px;padding:12px 16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}input{display:block;margin:18px 0}
+#report{white-space:pre-wrap;background:#0f1419;border:1px solid #2a3548;padding:14px;border-radius:10px;min-height:80px}
+small{color:#8b9bb4}
+</style>
+</head>
+<body><main>
+<h1>Scratch → Cardputer</h1>
+<p>Choose a Scratch 3 <b>.sb3</b> project. The importer reads the project, extracts sprite and costume information, translates supported blocks, and creates a <b>.mbgame</b> file.</p>
+<input id="project" type="file" accept=".sb3,application/zip">
+<button id="convert">Convert project</button>
+<p><small>Runs locally in your browser. JSZip is loaded from a CDN, so internet is required.</small></p>
+<h2>Conversion report</h2><div id="report">Choose an .sb3 file to begin.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="app.js"></script>
+</body></html>
