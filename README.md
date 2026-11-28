@@ -1,6 +1,10 @@
 # Scratch to Cardputer Converter
 
-Native Cardputer ADV firmware with a browser-based Scratch 3 importer and an early on-device `.mbgame` interpreter.
+A simple, standalone `.mbgame` player for the M5Stack Cardputer ADV, plus a browser-based Scratch 3 converter. This firmware is **not an operating system**: it boots straight into the game list and runs `.mbgame` files from microSD.
+
+## The Cardputer is an MBGames player
+
+When powered on, the firmware opens the game list directly. Choose a `.mbgame` file and press Enter to play; press Q to return to the list. There is no MCAI OS, desktop, app launcher, or operating-system layer.
 
 ## Put games on the Cardputer
 
