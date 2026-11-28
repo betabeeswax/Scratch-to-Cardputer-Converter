@@ -36,8 +36,8 @@ void drawHeader(const char *title) {
   auto &d = M5Cardputer.Display;
   d.fillScreen(BG);
   d.setTextColor(TFT_WHITE, BG);
-  d.setTextSize(2);
-  d.setCursor(8, 7);
+  d.setTextSize(strlen(title) > 18 ? 1 : 2);
+  d.setCursor(8, strlen(title) > 18 ? 11 : 7);
   d.println(title);
   d.drawFastHLine(8, 31, d.width() - 16, ACCENT);
 }
@@ -62,7 +62,7 @@ void scanGames() {
 }
 
 void drawMenu() {
-  drawHeader("Scratch Arcade");
+  drawHeader("Scratch to Cardputer");
   auto &d = M5Cardputer.Display;
   d.setTextSize(1);
   d.setTextColor(MUTED, BG);
