@@ -14,7 +14,7 @@ The firmware reads games from `/Games` on the microSD card. It does not load gam
 
 ## Use the Scratch importer
 
-Open the [web converter](https://betabeeswax.github.io/Scratch-to-Cardputer-Converter/converter/), select a Scratch 3 `.sb3` project, then choose **Convert project**. The browser exports a `.mbgame` JSON package.
+Open the [Scratch to Cardputer converter](https://betabeeswax.github.io/Scratch-to-Cardputer-Converter/), select a Scratch 3 `.sb3` project, then choose **Convert project**. The browser exports a `.mbgame` JSON package.
 
 ## Current runtime support
 
@@ -31,7 +31,7 @@ The current on-device renderer uses a simple circle placeholder for the sprite. 
 
 ## Build firmware
 
-GitHub Actions builds `MCAI-Arcade-Cardputer.bin` on pushes to `main` and on manual runs. Download the firmware from the repository's [Releases](https://github.com/betabeeswax/Scratch-to-Cardputer-Converter/releases) page after the build completes.
+GitHub Actions builds `Scratch-to-Cardputer.bin` on pushes to `main` and on manual runs. Download the firmware from the repository's [Releases](https://github.com/betabeeswax/Scratch-to-Cardputer-Converter/releases) page after the build completes.
 
 ## Hardware
 
