@@ -84,7 +84,9 @@ void drawMenu() {
     }
     d.setTextColor(MUTED, BG);
     d.setCursor(9, 116);
-    d.println("W/S: select   ENTER: play   R: rescan");
+    d.println("W/S or arrows: select  ENTER: play");
+    d.setCursor(9, 129);
+    d.println("R: rescan  |  In game: ESC = menu");
   }
   d.setTextColor(MUTED, BG);
   d.setCursor(9, 128);
@@ -97,7 +99,7 @@ void renderActor() {
   d.setTextSize(1);
   d.setTextColor(MUTED, BG);
   d.setCursor(5, 3);
-  d.printf("%s  |  Q: menu", actorName.c_str());
+  d.printf("%s  |  ESC: menu", actorName.c_str());
   if (actorVisible) {
     int cx = d.width() / 2 + (int)actorX;
     int cy = d.height() / 2 - (int)actorY;
@@ -157,11 +159,63 @@ String textInput(JsonObject block, const char *name, const String &fallback = ""
 
 bool pollQuit() {
   M5Cardputer.update();
-  if (M5Cardputer.Keyboard.isChange() && M5Cardputer.Keyboard.isPressed()) {
-    auto k = M5Cardputer.Keyboard.keysState();
-    for (char c : k.word) if (c == 'q' || c == 'Q') return true;
+  auto k = M5Cardputer.Keyboard.keysState();
+  return k.esc;
+}
+
+std::vector<String> readScratchKeys() {
+  std::vector<String> result;
+  auto k = M5Cardputer.Keyboard.keysState();
+  for (char c : k.word) {
+    String key(c);
+    key.toLowerCase();
+    result.push_back(key);
   }
+  if (k.space) result.push_back("space");
+  if (k.enter) result.push_back("enter");
+  if (k.up) result.push_back("up arrow");
+  if (k.down) result.push_back("down arrow");
+  if (k.left) result.push_back("left arrow");
+  if (k.right) result.push_back("right arrow");
+  if (k.tab) result.push_back("tab");
+  if (k.backspace) result.push_back("backspace");
+  if (k.del) result.push_back("delete");
+  if (k.esc) result.push_back("escape");
+  return result;
+}
+
+bool keyInList(const std::vector<String> &keys, const String &wanted) {
+  for (const String &key : keys) if (key == wanted) return true;
   return false;
+}
+
+String scratchKeyName(String key) {
+  key.trim();
+  key.toLowerCase();
+  if (key == "up") return "up arrow";
+  if (key == "down") return "down arrow";
+  if (key == "left") return "left arrow";
+  if (key == "right") return "right arrow";
+  if (key == "return") return "enter";
+  if (key == "any key") return "any";
+  return key;
+}
+
+void dispatchScratchKeyEvents(const std::vector<String> &newKeys) {
+  for (const String &pressed : newKeys) {
+    for (JsonPair p : blocks) {
+      JsonObject b = p.value().as<JsonObject>();
+      if (!(bool)(b["topLevel"] | false)) continue;
+      if (String((const char*)(b["opcode"] | "")) != "event_whenkeypressed") continue;
+      String wanted = scratchKeyName(fieldValue(b, "KEY_OPTION"));
+      if (wanted == pressed || wanted == "any") {
+        String id = p.key().c_str();
+        runStack(id.c_str());
+        renderActor();
+        if (quitRequested) return;
+      }
+    }
+  }
 }
 
 void runStack(const char *firstId, int depth = 0) {
@@ -267,24 +321,20 @@ bool loadAndRun(const String &path) {
     }
     if (quitRequested) break;
   }
-  // Key-pressed scripts can be started while the game is running.
+  // Dispatch Scratch "when key pressed" events on fresh key-downs.
+  std::vector<String> previousKeys;
   while (!quitRequested) {
     M5Cardputer.update();
-    if (M5Cardputer.Keyboard.isChange() && M5Cardputer.Keyboard.isPressed()) {
-      auto k = M5Cardputer.Keyboard.keysState();
-      String pressed = k.word.size() ? String(k.word[0]) : "";
-      if (pressed == "q" || pressed == "Q") { quitRequested = true; break; }
-      for (JsonPair p : blocks) {
-        JsonObject b = p.value().as<JsonObject>();
-        if ((bool)(b["topLevel"] | false) && String((const char*)(b["opcode"] | "")) == "event_whenkeypressed") {
-          String wanted = fieldValue(b, "KEY_OPTION");
-          if (wanted.equalsIgnoreCase(pressed)) {
-            String id = p.key().c_str(); runStack(id.c_str()); renderActor();
-          }
-        }
-      }
+    auto state = M5Cardputer.Keyboard.keysState();
+    if (state.esc) { quitRequested = true; break; }
+    std::vector<String> currentKeys = readScratchKeys();
+    std::vector<String> newKeys;
+    for (const String &key : currentKeys) {
+      if (!keyInList(previousKeys, key)) newKeys.push_back(key);
     }
-    delay(10);
+    if (!newKeys.empty()) dispatchScratchKeyEvents(newKeys);
+    previousKeys = currentKeys;
+    delay(8);
   }
   return true;
 }
@@ -308,11 +358,15 @@ void loop() {
   M5Cardputer.update();
   if (M5Cardputer.Keyboard.isChange() && M5Cardputer.Keyboard.isPressed()) {
     auto k = M5Cardputer.Keyboard.keysState();
+    bool moved = false;
     for (char c : k.word) {
-      if (c == 'w' || c == 'W') { if (selectedGame > 0) selectedGame--; drawMenu(); }
-      else if (c == 's' || c == 'S') { if (selectedGame + 1 < gameCount) selectedGame++; drawMenu(); }
-      else if (c == 'r' || c == 'R') { scanGames(); selectedGame = 0; drawMenu(); }
+      if ((c == 'w' || c == 'W') && selectedGame > 0) { selectedGame--; moved = true; }
+      else if ((c == 's' || c == 'S') && selectedGame + 1 < gameCount) { selectedGame++; moved = true; }
+      else if (c == 'r' || c == 'R') { scanGames(); selectedGame = 0; moved = true; }
     }
+    if (k.up && selectedGame > 0) { selectedGame--; moved = true; }
+    if (k.down && selectedGame + 1 < gameCount) { selectedGame++; moved = true; }
+    if (moved) drawMenu();
     if (k.enter && sdReady && gameCount > 0) {
       statusLine = "Loading...";
       drawMenu();
