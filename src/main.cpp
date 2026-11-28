@@ -3,6 +3,7 @@
 #include <SPI.h>
 #include <SD.h>
 #include <math.h>
+#include <vector>
 
 #define SD_CS 12
 #define SD_SCK 40
