@@ -167,19 +167,24 @@ bool pollQuit() {
 std::vector<String> readScratchKeys() {
   std::vector<String> result;
   auto k = M5Cardputer.Keyboard.keysState();
+  bool hasW = false, hasA = false, hasS = false, hasD = false;
   for (char c : k.word) {
     String key(c);
     key.toLowerCase();
     result.push_back(key);
+    if (key == "w") hasW = true;
+    if (key == "a") hasA = true;
+    if (key == "s") hasS = true;
+    if (key == "d") hasD = true;
   }
   if (M5Cardputer.Keyboard.isKeyPressed(' ')) result.push_back("space");
   if (k.enter) result.push_back("enter");
   // WASD are no-Fn substitutes for Scratch arrow keys. Keep the letter
   // event too, so projects using either control style can respond.
-  if (keyInList(result, "w")) result.push_back("up arrow");
-  if (keyInList(result, "s")) result.push_back("down arrow");
-  if (keyInList(result, "a")) result.push_back("left arrow");
-  if (keyInList(result, "d")) result.push_back("right arrow");
+  if (hasW) result.push_back("up arrow");
+  if (hasS) result.push_back("down arrow");
+  if (hasA) result.push_back("left arrow");
+  if (hasD) result.push_back("right arrow");
   if (M5Cardputer.Keyboard.isKeyPressed(KEY_TAB)) result.push_back("tab");
   if (M5Cardputer.Keyboard.isKeyPressed(KEY_BACKSPACE)) result.push_back("backspace");
   if (k.del) result.push_back("delete");
