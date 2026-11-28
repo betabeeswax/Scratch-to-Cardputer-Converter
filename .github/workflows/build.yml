@@ -1,10 +1,10 @@
-name: Build Cardputer firmware
+name: Build and release Cardputer firmware
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   firmware:
     runs-on: ubuntu-latest
@@ -20,10 +20,20 @@ jobs:
           mkdir -p dist
           cp .pio/build/cardputer_adv/firmware.bin dist/MCAI-Arcade-Cardputer.bin
           sha256sum dist/MCAI-Arcade-Cardputer.bin > dist/SHA256SUMS.txt
-      - name: Upload firmware
+      - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
           name: Cardputer-ADV-firmware
           path: dist/*
           if-no-files-found: error
           retention-days: 30
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cardputer-build-${{ github.run_number }}
+          name: Cardputer firmware build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: |
+            dist/MCAI-Arcade-Cardputer.bin
+            dist/SHA256SUMS.txt
