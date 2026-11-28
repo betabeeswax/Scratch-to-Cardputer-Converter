@@ -272,7 +272,7 @@ bool loadAndRun(const String &path) {
     M5Cardputer.update();
     if (M5Cardputer.Keyboard.isChange() && M5Cardputer.Keyboard.isPressed()) {
       auto k = M5Cardputer.Keyboard.keysState();
-      String pressed = k.word.length() ? String(k.word[0]) : "";
+      String pressed = k.word.size() ? String(k.word[0]) : "";
       if (pressed == "q" || pressed == "Q") { quitRequested = true; break; }
       for (JsonPair p : blocks) {
         JsonObject b = p.value().as<JsonObject>();
