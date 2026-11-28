@@ -62,7 +62,7 @@ void scanGames() {
 }
 
 void drawMenu() {
-  drawHeader("Scratch to Cardputer");
+  drawHeader("MBGames Player");
   auto &d = M5Cardputer.Display;
   d.setTextSize(1);
   d.setTextColor(MUTED, BG);
