@@ -18,7 +18,9 @@ Open the [web converter](https://betabeeswax.github.io/Scratch-to-Cardputer-Conv
 
 ## Current runtime support
 
-The first interpreter stage can load a `.mbgame` JSON file and execute a limited set of blocks for the first non-stage sprite:
+The first interpreter stage can load a `.mbgame` JSON file and execute a limited set of blocks for the first non-stage sprite. Keyboard input includes letters, digits, punctuation, Space, Enter, Tab, Backspace/Delete, Escape, and the Cardputer's Fn-layer arrow keys. Scratch `when key pressed` scripts are triggered when a matching key is pressed; `any` is also supported. In the game menu, use W/S or the Fn-layer Up/Down arrows, Enter to launch, and R to rescan. In a game, use Fn+grave/Esc to return to the menu.
+
+Supported Scratch block types:
 - Green-flag scripts
 - Key-pressed scripts for typed keys
 - Move steps, turn left/right, go to x/y, change x/y, set x/y
